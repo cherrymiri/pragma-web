@@ -86,4 +86,4 @@ h1 { margin: 0; font-size: clamp(17px, 2.1vh, 21px); font-weight: 500; letter-sp
 @media (prefers-reduced-motion: reduce) { .prompt, .sub { animation: none; } }
 
 /* 휴대폰·태블릿(터치): 엔딩의 '다시 체험하기'가 있으므로 오른쪽 위 '처음부터 다시 하기'는 숨김 */
-@media (hover: none) and (pointer: coarse) { .hud-corner { display: none; } }
+.hud-corner { display: none !important; }   /* PC·모바일 모두: 엔딩의 '다시 체험하기'로 충분 */

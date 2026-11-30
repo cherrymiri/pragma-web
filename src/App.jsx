@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { store } from './store.js';
-import { Stage } from './stage/Stage.js';
 import Opening from './opening/Opening.jsx';
 import { sound } from './sound.js';
 
@@ -32,11 +31,16 @@ export default function App() {
     return () => clearTimeout(t);
   }, [s.ending]);
   useEffect(() => {
-    const st = new Stage(host.current);
-    window.__PRAGMA_STAGE = st;
-    stage.current = st;
-    st.load().catch((e) => { console.error(e); store.set({ error: true }); });
-    return () => st.dispose();
+    // the 3D part (three.js + model) loads on its own, so the opening text shows right away
+    let st = null, gone = false;
+    import('./stage/Stage.js').then(({ Stage }) => {
+      if (gone) return;
+      st = new Stage(host.current);
+      window.__PRAGMA_STAGE = st;
+      stage.current = st;
+      st.load().catch((e) => { console.error(e); store.set({ error: true }); });
+    }).catch((e) => { console.error(e); store.set({ error: true }); });
+    return () => { gone = true; st?.dispose(); };
   }, []);
 
   const pourOn = (e) => { e.preventDefault(); e.currentTarget.setPointerCapture?.(e.pointerId); stage.current?.setPour(true); };

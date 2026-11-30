@@ -80,6 +80,9 @@ export class Stage {
 
     this.onResize = () => this.resize();
     addEventListener('resize', this.onResize);
+    // inside the gallery (iframe) on phones the frame can change size without a resize event
+    this.ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => this.onResize()) : null;
+    this.ro?.observe(host);
     const c = r.domElement;
     this.handlers = {
       pointerdown: (e) => this.down(e), pointermove: (e) => this.move(e),
@@ -519,7 +522,7 @@ export class Stage {
   // ---- frame ----
   resize() {
     const w = this.host.clientWidth || innerWidth, h = this.host.clientHeight || innerHeight;
-    this.renderer.setSize(w, h);
+    this.renderer.setSize(w, h, false);          // CSS keeps the canvas at the full host size
     const a = w / h;
     const cam = this.camera;
     cam.aspect = a;
@@ -745,6 +748,7 @@ export class Stage {
   dispose() {
     this.renderer.setAnimationLoop(null);
     removeEventListener('resize', this.onResize);
+    this.ro?.disconnect();
     removeEventListener('wheel', this.block);
     document.removeEventListener('gesturestart', this.block);
     this.renderer.dispose();
